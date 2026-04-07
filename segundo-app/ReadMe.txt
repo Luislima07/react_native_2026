@@ -1,0 +1,1 @@
+##use o comando npm i para instalar as dependências do node
