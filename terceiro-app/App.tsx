@@ -1,3 +1,8 @@
+/*Atividade PAMII 07/04
+Feito por Luis Gustavo E Matheus Rowe
+*/ 
+
+
 import React, { useEffect, useState } from 'react';
 import {View, FlatList, StyleSheet, Text, StatusBar} from 'react-native';
 
@@ -9,10 +14,9 @@ export default function App() {
     buscarUsuarios();
 })
 
-// Criando um objeto com os dados
-   function buscarUsuarios() {
+  function buscarUsuarios() {
     try {
-      fetch('https://jsonplaceholder.typicode.com/users')
+       fetch('https://jsonplaceholder.typicode.com/users')
             .then(response => response.json())
             .then(json => setData(json)) 
     
@@ -27,6 +31,7 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Lista de usuários</Text>
+      <Text>App feito por: Luis Gustavo & Matheus Rowe 3°DS AMS</Text>
 
       <FlatList
         data={data}
