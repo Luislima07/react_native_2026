@@ -6,6 +6,10 @@ Feito por Luis Gustavo E Matheus Rowe
 import React, { useEffect, useState } from 'react';
 import {View, FlatList, StyleSheet, Text, StatusBar} from 'react-native';
 
+interface Item {
+  id: Int16Array,
+  name: string
+}
 
 export default function App() {
   const [data, setData] = useState([]);
