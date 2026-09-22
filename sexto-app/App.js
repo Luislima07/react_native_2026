@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   TextInput,
   TouchableOpacity,
+  Linking,
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,14 +16,20 @@ import { Ionicons } from "@expo/vector-icons";
 export default function App() {
   const [usuarios, setUsuarios] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [nome, setNome] = useState("");
-  const [endereco, setEndereco] = useState("");
+  const [nome, setNome] = useState("Arthur");
+  const [endereco, setEndereco] = useState(
+    "Av. Barata Ribeiro, 410 - Vila Prudente de Moraes, Itu - SP, 13306-220",
+  );
+  const [latitude, setLatitude] = useState("-23.287439539301637");
+  const [longitude, setLongitude] = useState("-47.29017310689844");
   const [usuarioEditando, setUsuarioEditando] = useState(null);
 
   const editarUsuario = (usuario) => {
     setUsuarioEditando(usuario.id);
     setNome(usuario.name);
     setEndereco(usuario.address.street);
+    setLatitude(usuario.latitude);
+    setLongitude(usuario.longitude);
   };
 
   const adicionarUsuario = () => {
@@ -39,11 +46,14 @@ export default function App() {
         suite: "",
         city: "",
       },
+      latitude: latitude,
+      longitude: longitude,
     };
-
     setUsuarios([novoUsuario, ...usuarios]); // Adiciona o novo usuário no topo da lista
     setNome("");
     setEndereco("");
+    setLatitude("");
+    setLongitude("");
   };
   const deletarUsuario = async (id) => {
     const confirmar = window.confirm(
@@ -75,6 +85,8 @@ export default function App() {
           setUsuarioEditando(null);
           setNome("");
           setEndereco("");
+          setLatitude("");
+          setLongitude("");
         }
 
         window.alert("Usuário excluído com sucesso!");
@@ -86,6 +98,19 @@ export default function App() {
       window.alert("Ocorreu um erro ao excluir o usuário.");
     }
   };
+
+  const abrirMapa = async (latitude, longitude) => {
+    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}` 
+    
+    // Verifica se o dispositivo suporta o link
+    const supported = await Linking.canOpenURL(url);
+
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      window.alert(`Não foi possível abrir o link: ${url}`);
+    }
+  }
 
   const salvarEdicao = async () => {
     if (!nome.trim() || !endereco.trim()) {
@@ -105,6 +130,8 @@ export default function App() {
                   ...usuario.address,
                   street: endereco,
                 },
+                latitude: latitude,
+                longitude: longitude,
               }
             : usuario,
         ),
@@ -127,6 +154,8 @@ export default function App() {
                 street: endereco,
                 suite: "",
                 city: "",
+                latitude: latitude,
+                longitude: longitude
               },
             }),
           },
@@ -188,6 +217,20 @@ export default function App() {
           value={endereco}
           onChangeText={setEndereco}
         />
+        <TextInput
+          style={styles.input}
+          placeholder="Digite a Latitude (Ex: -23.287439539301637)"
+          placeholderTextColor="#999"
+          value={latitude}
+          onChangeText={setLatitude}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Digite o Longitude (Ex: -47.29017310689844)"
+          placeholderTextColor="#999"
+          value={longitude}
+          onChangeText={setLongitude}
+        />
         <TouchableOpacity
           style={styles.botao}
           onPress={usuarioEditando ? salvarEdicao : adicionarUsuario}
@@ -224,6 +267,8 @@ export default function App() {
                     {item.address.suite ? `, ${item.address.suite}` : ""}
                     {item.address.city ? ` - ${item.address.city}` : ""}
                   </Text>
+                  <Text style={styles.endereco}>{item.latitude}</Text>
+                  <Text style={styles.endereco}>{item.longitude}</Text>
                 </View>
                 <View style={styles.acoes}>
                   <TouchableOpacity
@@ -231,6 +276,12 @@ export default function App() {
                     style={styles.botaoAcao}
                   >
                     <Ionicons name="create-outline" color="#0066cc" size={26} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => abrirMapa(item.latitude, item.longitude)}
+                    style={styles.botaoAcao}
+                  >
+                    <Ionicons name="map" color="#00CC7E" size={26} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
